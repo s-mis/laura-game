@@ -1,5 +1,5 @@
 // Keeps the game playable offline once it has been opened from a web server.
-const CACHE = 'poskladaj-pribeh-v2';
+const CACHE = 'poskladaj-pribeh-v3';
 const FILES = [
   './',
   './index.html',
