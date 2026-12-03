@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Poskladaj príbeh</title>
+<meta name="theme-color" content="#F8F2E4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Príbeh">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/fredoka-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/fredoka-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/fredoka-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/fredoka-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/fredoka-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/fredoka-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --ground:#F8F2E4; --ink:#2B3A2E; --muted:#5A6658; --tray:#E4ECD5; --tray-ink:#3F4F3C;
+  --forest:#3E7A4A; --forest-dark:#2B5A35; --next:#C46A12; --next-bg:#FFF4E2;
+  --empty-line:#CBBF9F; --empty-bg:#FBF7EC; --empty-num:#958A70; --wrong:#C2382D; --line:#E3DAC4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ground);overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button{font-family:inherit;color:inherit}
+button:focus-visible{outline:4px solid #2F6FB0;outline-offset:4px}
+img{-webkit-user-drag:none;user-select:none;pointer-events:none;display:block}
+
+/* fixed 1194x834 stage, scaled to fit any screen */
+#stage{position:absolute;left:50%;top:50%;width:1194px;height:834px;transform-origin:0 0;overflow:visible;z-index:2}
+/* full-width tray band behind the stage, so wide or tall screens have no gaps */
+#band{position:fixed;left:0;right:0;bottom:0;background:var(--tray);z-index:0}
+#winBack{position:fixed;inset:0;background:rgba(248,242,228,.9);display:none;z-index:1}
+#winBack.show{display:block}
+
+.top{position:absolute;left:0;top:0;width:1194px;height:124px;padding:32px 44px 0;display:flex;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:42px;font-weight:600;line-height:1.1}
+.top p{margin:4px 0 0;font-size:21px;color:var(--muted)}
+.tools{display:flex;align-items:center;gap:14px}
+.stars{display:flex;gap:6px;margin-right:10px}
+.stars svg path{fill:none;stroke:var(--empty-line);stroke-width:1.6;stroke-linejoin:round;transition:fill .25s}
+.stars svg.on path{fill:#F2B632;stroke:#C99A1E}
+.stars svg.on{animation:pop 420ms cubic-bezier(.34,1.56,.64,1)}
+.round{width:60px;height:60px;border-radius:30px;border:3px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.round svg{width:28px;height:28px}
+.round .off{display:none}
+.round.muted .on{display:none}.round.muted .off{display:block}
+
+#slots{position:absolute;left:0;top:136px;width:1194px;height:320px;padding-top:48px;display:flex;justify-content:center;align-items:flex-start;gap:6px}
+.slot{position:relative;width:202px;height:208px;border-radius:20px;border:3px dashed var(--empty-line);background:var(--empty-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.slot .num{font-size:76px;font-weight:600;line-height:1;color:var(--empty-num)}
+.slot.next{border:4px dashed var(--next);background:var(--next-bg);animation:pulse 1.4s ease-in-out infinite}
+.slot.next .num{color:var(--next)}
+.slot.filled{border:3px solid #fff;background:#fff;box-shadow:0 8px 18px rgba(43,58,46,.18)}
+.slot.filled img{width:100%;height:100%;object-fit:cover;border-radius:17px;animation:pop 420ms cubic-bezier(.34,1.56,.64,1)}
+.chev{width:22px;height:22px;margin-top:93px;flex-shrink:0}
+.cheer{position:absolute;left:50%;top:-30px;padding:8px 20px;border-radius:999px;background:var(--forest);color:#fff;font-size:26px;font-weight:600;white-space:nowrap;box-shadow:0 6px 14px rgba(43,58,46,.25);animation:cheer 950ms ease-out forwards;pointer-events:none}
+
+.tray{position:absolute;left:0;top:484px;width:1194px;height:350px;padding:26px 44px 0;display:flex;flex-direction:column;gap:20px}
+.tray > p{margin:0;font-size:20px;font-weight:500;color:var(--tray-ink)}
+#deck{display:flex;justify-content:center;align-items:center;gap:28px;height:236px}
+.card{position:relative;width:192px;height:198px;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;transition:transform 480ms cubic-bezier(.34,1.56,.64,1);z-index:1}
+.card.dragging{cursor:grabbing;transition:none;z-index:30}
+.card.held{transition:none;z-index:30}
+.card.back{z-index:20}
+.card .wob{width:100%;height:100%}
+.card .face{width:100%;height:100%;padding:3px;border-radius:18px;background:#fff;border:3px solid #fff;box-shadow:0 6px 14px rgba(43,58,46,.16);transition:transform 180ms ease,box-shadow 180ms ease}
+.card .face img{width:100%;height:100%;object-fit:cover;border-radius:13px}
+.card.dragging .face{transform:rotate(0deg) scale(1.08)!important;box-shadow:0 20px 40px rgba(43,58,46,.30)}
+.card.wrong .face{border-color:var(--wrong)}
+.card.wrong .wob{animation:shake 520ms ease-in-out}
+.bzz{position:absolute;left:50%;top:-50px;display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;background:var(--wrong);color:#fff;font-size:21px;font-weight:600;white-space:nowrap;animation:bzz 560ms ease-out forwards;pointer-events:none}
+.bzz svg{width:20px;height:20px}
+
+#win{position:absolute;inset:0;background:rgba(248,242,228,.9);display:none;align-items:center;justify-content:center;z-index:40}
+#win.show{display:flex}
+#win .box{background:#fff;border-radius:40px;padding:44px 60px 48px;display:flex;flex-direction:column;align-items:center;gap:18px;box-shadow:0 24px 60px rgba(43,58,46,.22);animation:pop 420ms cubic-bezier(.34,1.56,.64,1)}
+#win h2{margin:0;font-size:92px;font-weight:600;line-height:1;color:#B3550C}
+#win p{margin:0;font-size:26px;color:var(--tray-ink)}
+#story{display:flex;gap:10px;padding:8px 0}
+#story img{width:104px;height:106px;object-fit:cover;border-radius:14px;border:4px solid #F1EBDC}
+.big{height:72px;padding:0 48px;border-radius:36px;border:0;background:var(--forest);color:#fff;font-size:30px;font-weight:600;cursor:pointer;box-shadow:0 6px 0 var(--forest-dark)}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 var(--forest-dark)}
+
+#fx{position:absolute;left:0;top:0;width:1194px;height:834px;pointer-events:none;z-index:50}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@keyframes shake{0%,100%{transform:translateX(0) rotate(0)}12%{transform:translateX(-16px) rotate(-4deg)}25%{transform:translateX(14px) rotate(3deg)}38%{transform:translateX(-12px) rotate(-3deg)}52%{transform:translateX(10px) rotate(2deg)}66%{transform:translateX(-6px) rotate(-1deg)}80%{transform:translateX(4px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,106,18,.45)}50%{box-shadow:0 0 0 16px rgba(196,106,18,0)}}
+@keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.1)}75%{opacity:1;transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.95)}}
+@keyframes bzz{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.slot.next{animation:none}}
+</style>
+</head>
+<body>
+<div id="band" aria-hidden="true"></div>
+<div id="winBack" aria-hidden="true"></div>
+<div id="stage">
+
+  <header class="top">
+    <div>
+      <h1>Poskladaj príbeh v správnom poradí!</h1>
+      <p>Presuň každý obrázok do svietiaceho okienka.</p>
+    </div>
+    <div class="tools">
+      <div class="stars" id="stars" role="img" aria-label="0 z 5 obrázkov na mieste"></div>
+      <button class="round" id="sound" type="button" aria-label="Zvuk je zapnutý. Vypnúť zvuk">
+        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="#2B3A2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="#2B3A2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></svg>
+      </button>
+      <button class="round" id="restart" type="button" aria-label="Začať odznova">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2B3A2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="slots"></div>
+
+  <section class="tray">
+    <p>Tvoje obrázky</p>
+    <div id="deck"></div>
+  </section>
+
+  <div id="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="box">
+      <h2 id="winTitle">Jupííí!</h2>
+      <p>Celý príbeh je poskladaný!</p>
+      <div id="story"></div>
+      <button class="big" id="again" type="button">Hrať znova</button>
+    </div>
+  </div>
+
+  <canvas id="fx" width="1194" height="834" aria-hidden="true"></canvas>
+  <p class="sr" id="status" aria-live="polite"></p>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- content: edit here to change pictures or story ---------- */
+  const STORY = [
+    { src: 'assets/img/1-fairy-finds-egg.jpg',    label: 'Víla nájde vajce' },
+    { src: 'assets/img/2-egg-cracking.jpg',       label: 'Vajce začína praskať' },
+    { src: 'assets/img/3-dragon-hatches.jpg',     label: 'Vyliahne sa dráčik' },
+    { src: 'assets/img/4-baby-dragon-flying.jpg', label: 'Dráčik letí' },
+    { src: 'assets/img/5-dragon-and-fairy.jpg',   label: 'Drak je už veľký' }
+  ];
+  const CHEERS = ['Jupííí!', 'Výborne!', 'Áno!', 'Paráda!', 'Super!'];
+  const TILTS = [-4, 3, -2, 5, -3];
+  const PARTICLES = 40;
+  const W = 1194, H = 834, N = STORY.length;
+
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), slotsEl = $('slots'), deckEl = $('deck'), starsEl = $('stars');
+  const band = $('band'), winBack = $('winBack');
+  const winEl = $('win'), storyEl = $('story'), statusEl = $('status'), soundBtn = $('sound');
+
+  let placed = 0, muted = false, won = false, scale = 1;
+  const timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+  // preload images so cards never pop in late
+  STORY.forEach((s) => { const i = new Image(); i.src = s.src; });
+
+  /* ---------- fit the stage to the screen ---------- */
+  function fit() {
+    scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+    stage.style.transform = `scale(${scale}) translate(-50%, -50%)`;
+    const top = (window.innerHeight - H * scale) / 2 + 484 * scale;
+    band.style.top = top + 'px';
+    band.style.borderRadius = `${52 * scale}px ${52 * scale}px 0 0`;
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  /* ---------- sound (generated, no files needed) ---------- */
+  let ac = null;
+  function audio() {
+    if (muted) return null;
+    try {
+      if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ac = new AC(); }
+      if (ac.state === 'suspended') ac.resume();
+      return ac;
+    } catch (e) { return null; }
+  }
+  function tone(freq, start, dur, type, vol) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + start, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const playYay = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.28, 'triangle', 0.2));
+  const playBzz = () => [0, 0.17].forEach((s) => { tone(98, s, 0.14, 'sawtooth', 0.14); tone(104, s, 0.14, 'square', 0.05); });
+  const playWin = () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.32, 'triangle', 0.18));
+
+  /* ---------- particles (canvas) ---------- */
+  const fx = $('fx'), ctx = fx.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fx.width = W * dpr; fx.height = H * dpr; ctx.scale(dpr, dpr);
+  const COLS = ['#F2B632', '#E0862A', '#5BA8DD', '#E46F94', '#6DB56F', '#9C7BD9'];
+  let parts = [], rainLeft = 0, raf = 0;
+
+  function spawn(x, y, vx, vy, g, max) {
+    parts.push({ x, y, vx, vy, g, max, life: 0, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4,
+      s: 9 + Math.random() * 11, c: COLS[(Math.random() * COLS.length) | 0], shape: (Math.random() * 3) | 0 });
+  }
+  function burst(x, y) {
+    for (let i = 0; i < PARTICLES; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 8;
+      spawn(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 5, 0.34, 55 + Math.random() * 35);
+    }
+    run();
+  }
+  function rain(frames) { rainLeft = frames; run(); }
+  function star(r) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const rr = i % 2 ? r * 0.45 : r, a = -Math.PI / 2 + i * Math.PI / 5;
+      ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  function run() {
+    if (raf) return;
+    const step = () => {
+      if (rainLeft > 0) {
+        rainLeft--;
+        for (let i = 0; i < 3; i++) spawn(Math.random() * W, -20, (Math.random() - 0.5) * 2, 2 + Math.random() * 3, 0.08, 200);
+      }
+      ctx.clearRect(0, 0, W, H);
+      parts = parts.filter((p) => p.life < p.max && p.y < H + 40);
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.985; p.rot += p.vr; p.life++;
+        const fade = Math.max(0, (p.life - p.max * 0.6) / (p.max * 0.4));
+        ctx.save(); ctx.globalAlpha = 1 - fade; ctx.fillStyle = p.c;
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        if (p.shape === 0) { ctx.beginPath(); ctx.arc(0, 0, p.s / 2, 0, 6.28); ctx.fill(); }
+        else if (p.shape === 1) ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        else star(p.s / 2);
+        ctx.restore();
+      }
+      raf = (parts.length || rainLeft > 0) ? requestAnimationFrame(step) : 0;
+      if (!raf) ctx.clearRect(0, 0, W, H);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  /* ---------- building the board ---------- */
+  const STAR_SVG = '<svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+  const CHEV_SVG = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#B5AA8E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  const X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>';
+
+  starsEl.innerHTML = STAR_SVG.repeat(N);
+  storyEl.innerHTML = STORY.map((s) => `<img src="${s.src}" alt="${s.label}">`).join('');
+
+  const slots = [];
+  slotsEl.innerHTML = '';
+  for (let i = 0; i < N; i++) {
+    const s = document.createElement('div');
+    s.className = 'slot';
+    s.setAttribute('role', 'img');
+    slotsEl.appendChild(s);
+    slots.push(s);
+    if (i < N - 1) slotsEl.insertAdjacentHTML('beforeend', CHEV_SVG);
+  }
+
+  function renderSlots() {
+    slots.forEach((s, i) => {
+      const filled = i < placed, next = i === placed && !won;
+      s.className = 'slot' + (filled ? ' filled' : next ? ' next' : '');
+      s.setAttribute('aria-label', `Okienko ${i + 1}` + (filled ? `: ${STORY[i].label}` : next ? ', ďalšie na rade' : ', prázdne'));
+      if (filled && !s.querySelector('img')) s.innerHTML = `<img src="${STORY[i].src}" alt="">`;
+      if (!filled) s.innerHTML = `<span class="num" aria-hidden="true">${i + 1}</span>`;
+    });
+    [...starsEl.children].forEach((st, i) => st.classList.toggle('on', i < placed));
+    starsEl.setAttribute('aria-label', `${placed} z ${N} obrázkov na mieste`);
+  }
+
+  function shuffled() {
+    let d;
+    do {
+      d = STORY.map((_, i) => i);
+      for (let i = d.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [d[i], d[j]] = [d[j], d[i]]; }
+    } while (d.every((v, i) => v === i));
+    return d;
+  }
+
+  function buildDeck() {
+    deckEl.innerHTML = '';
+    shuffled().forEach((id) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card';
+      b.dataset.id = id;
+      b.setAttribute('aria-label', 'Obrázok: ' + STORY[id].label);
+      b.innerHTML = `<div class="wob"><div class="face" style="transform:rotate(${TILTS[id]}deg)"><img src="${STORY[id].src}" alt="" draggable="false"></div></div>`;
+      wireCard(b, id);
+      deckEl.appendChild(b);
+    });
+  }
+
+  /* ---------- the rules ---------- */
+  const say = (t) => { statusEl.textContent = t; };
+
+  function center(el) {
+    const r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    return { x: (r.left + r.width / 2 - sr.left) / scale, y: (r.top + r.height / 2 - sr.top) / scale };
+  }
+
+  // which box is under the pointer? (a little forgiving margin for small fingers)
+  function slotAt(cx, cy) {
+    const pad = 16 * scale;
+    return slots.findIndex((s) => {
+      const r = s.getBoundingClientRect();
+      return cx >= r.left - pad && cx <= r.right + pad && cy >= r.top - pad && cy <= r.bottom + pad;
+    });
+  }
+
+  // target = the box the picture was dropped on (taps and keyboard aim at the next box)
+  function attempt(card, id, dx, dy, target = placed) {
+    if (won) return;
+    if (target !== placed) { reject(card, dx, dy, 'Toto okienko ešte nie je na rade. Skús to znova.'); return; }
+    if (id === placed) {
+      const slot = slots[placed];
+      const c = center(slot);
+      card.remove();
+      placed++;
+      renderSlots();
+      const cheer = document.createElement('div');
+      cheer.className = 'cheer';
+      cheer.textContent = CHEERS[(placed - 1) % CHEERS.length];
+      slot.appendChild(cheer);
+      later(() => cheer.remove(), 950);
+      burst(c.x, c.y);
+      playYay();
+      say(`Áno! ${STORY[id].label} patrí do okienka ${placed}.`);
+      if (placed === N) later(finish, 750);
+    } else {
+      reject(card, dx, dy, 'Tento obrázok ešte nie. Skús to znova.');
+    }
+  }
+
+  function reject(card, dx, dy, message) {
+    card.classList.remove('dragging', 'back');
+    card.classList.add('held', 'wrong');
+    card.style.transform = `translate(${dx}px, ${dy}px)`;
+    const old = card.querySelector('.bzz'); if (old) old.remove();
+    card.insertAdjacentHTML('beforeend', `<div class="bzz">${X_SVG}<span>Bzz! Skús to znova</span></div>`);
+    playBzz();
+    say(message);
+    card._busy = true;
+    later(() => {
+      card.classList.remove('held', 'wrong');
+      card.classList.add('back');
+      card.style.transform = '';
+      const bz = card.querySelector('.bzz'); if (bz) bz.remove();
+      card._busy = false;
+    }, 540);
+    later(() => card.classList.remove('back'), 1100);
+  }
+
+  function finish() {
+    won = true;
+    renderSlots();
+    winEl.classList.add('show');
+    winBack.classList.add('show');
+    playWin();
+    rain(150);
+    say('Celý príbeh je poskladaný!');
+    later(() => $('again').focus(), 400);
+  }
+
+  function reset() {
+    timers.splice(0).forEach(clearTimeout);
+    parts = []; rainLeft = 0;
+    placed = 0; won = false;
+    winEl.classList.remove('show');
+    winBack.classList.remove('show');
+    renderSlots();
+    buildDeck();
+    say('Nová hra. Nájdi prvý obrázok.');
+  }
+
+  /* ---------- drag, drop and tap ---------- */
+  function wireCard(card, id) {
+    let drag = null, noClickUntil = 0;
+
+    card.addEventListener('pointerdown', (e) => {
+      if (won || card._busy || (e.button !== undefined && e.button > 0)) return;
+      audio();
+      drag = { sx: e.clientX, sy: e.clientY, moved: false, pid: e.pointerId };
+      try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      card.classList.remove('back');
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.pid) return;
+      const dx = (e.clientX - drag.sx) / scale, dy = (e.clientY - drag.sy) / scale;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 8) { drag.moved = true; card.classList.add('dragging'); }
+      if (drag.moved) card.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+
+    const end = (e, cancelled) => {
+      if (!drag || e.pointerId !== drag.pid) return;
+      const d = drag; drag = null;
+      if (!d.moved) return;                       // a tap: the click handler takes it
+      noClickUntil = Date.now() + 350;
+      const dx = (e.clientX - d.sx) / scale, dy = (e.clientY - d.sy) / scale;
+      const target = cancelled ? -1 : slotAt(e.clientX, e.clientY);
+      if (target >= 0) attempt(card, id, dx, dy, target);
+      else {                                       // dropped off the boxes: just float back
+        card.classList.remove('dragging');
+        card.classList.add('back');
+        card.style.transform = '';
+      }
+      card.classList.remove('dragging');
+    };
+    card.addEventListener('pointerup', (e) => end(e, false));
+    card.addEventListener('pointercancel', (e) => end(e, true));
+
+    card.addEventListener('click', () => {         // tap or keyboard: try the next box
+      if (Date.now() < noClickUntil || won || card._busy) return;
+      audio();
+      attempt(card, id, 0, 0);
+    });
+  }
+
+  /* ---------- buttons ---------- */
+  soundBtn.addEventListener('click', () => {
+    muted = !muted;
+    soundBtn.classList.toggle('muted', muted);
+    soundBtn.setAttribute('aria-label', muted ? 'Zvuk je vypnutý. Zapnúť zvuk' : 'Zvuk je zapnutý. Vypnúť zvuk');
+  });
+  $('restart').addEventListener('click', reset);
+  $('again').addEventListener('click', reset);
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  reset();
+
+  /* ---------- offline / installable (works when served over http/https) ---------- */
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>

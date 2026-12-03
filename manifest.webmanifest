@@ -1,0 +1,16 @@
+{
+  "name": "Poskladaj príbeh",
+  "short_name": "Príbeh",
+  "description": "Detská hra: poskladaj obrázky príbehu o víle a dráčikovi v správnom poradí.",
+  "lang": "sk",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#F8F2E4",
+  "theme_color": "#F8F2E4",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
